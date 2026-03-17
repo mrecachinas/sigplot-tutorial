@@ -1,26 +1,11 @@
-# Basic Line Plots
+# Basic Raster Plots
 
-A simple raster plot (also known as Layer2D) is created from a series of values where
-each value is separated by a constant delta.  For example, if you measured the temperatue
-in a room every hour from 9AM to 9PM, you would have a list of values like this:
+A raster plot (also known as Layer2D) displays two-dimensional data as a grid of colored
+cells, similar to a heatmap or spectrogram.  Each value in the data is mapped to a color
+based on its magnitude.  Raster plots are commonly used in signal processing to visualize
+spectrograms, waterfall displays, or any data that has two independent axes.
 
-```
-[70.3, 71.1, 71.7, 72.3, 72.1, 72.2, 72.0, 71.6, 71.1, 71.2, 71.4, 71.7]
-```
-
-If you wanted to plot these in SigPlot, you would use the `overlay_array` method.
-
-
-```javascript
-plot.overlay_array(data, {
-    xstart: 32400,
-    xdelta: 3600,
-    xunits: "Time code format",
-    yunits: ["Temperature", "F"]
-});
-```
-
-The simplest way to plot a raster is by passing a 2D array to `overlay_array`.  Below is our basic raster
+The simplest way to create a raster is by passing a 2D array to `overlay_array`.  Below is our basic raster
 plot.
 
 ```html
@@ -59,21 +44,27 @@ SigPlot Basic Raster Plot
 </script>
 ```
 
-Alternatively, you can plot rasters by providing a `subsize` parameter.
+Alternatively, you can plot rasters by providing a flat array with a `subsize` parameter.  The `subsize`
+tells SigPlot how many values make up each row of the raster.
 
 ```javascript
-var plot = new sigplot.Plot(document.getElementById('plot'), {
-  autohide_readout: true, // only show readout when mouse is over plot
-  autohide_panbars: true, // only show panbars if the plot has been zoomed
-  no_legend_button: true, // turn of the legend button in the upper right
-  legend: true // show a legend by default (can be toggled by pressing 'L')
-});
+var data = [
+    0, 0, 1, 0, 0,
+    0, 0, 1, 0, 0,
+    0, 0, 1, 0, 0,
+    0, 0, 1, 0, 0,
+    0, 0, 1, 0, 0,
+    0, 0, 1, 0, 0,
+];
+plot.overlay_array(data, { subsize: 5 });
 ```
+
+We will also clean up the plot by enabling auto-hiding of extra UI elements.
 
 ```html
 /*vue*/
 <desc>
-SigPlot Basic Line Plot With Improved Looks
+SigPlot Basic Raster Plot With Subsize
 </desc>
 
 <style>
@@ -111,29 +102,44 @@ SigPlot Basic Line Plot With Improved Looks
 </script>
 ```
 
-Next, we will tweak the display of our plot by changing the display of the line.  The `overlay_array`
-method accepts up to three arguments `overlay_array(data_array, data_header, layer_options)`.  The
-`layer_options` can be used to customize the display or functionality of the layer.
+Next, we will customize the raster by adding axis labels and adjusting the colormap.  The data header
+accepts `xstart`, `xdelta`, `xunits` for the horizontal axis and `ystart`, `ydelta`, `yunits` for the
+vertical axis.  The plot option `cmap` selects the colormap used to render data values as colors.
+
+Common colormap values are:
+
+| cmap | Name |
+| --- | --- |
+| 0 | Greyscale |
+| 1 | Ramp Colormap |
+| 2 | Color Wheel |
+| 3 | Spectrum |
+| 4 | CaleWhite |
+| 5 | HotDesat |
 
 ```javascript
+var plot = new sigplot.Plot(document.getElementById('plot3'), {
+    autohide_readout: true,
+    autohide_panbars: true,
+    no_legend_button: true,
+    cmap: 3 // Spectrum colormap
+});
+
 plot.overlay_array(data, {
-    xstart: 32400,
-    xdelta: 3600,
-    xunits: "Time code format",
-    yunits: ["Temperature", "F"]
-}, {
-    color: "red",
-    symbol: 6, // triangles
-    radius: 5, // size of symbols
-    fillStyle: ["orange", "rgba(0, 153, 51, 0.7)", "rgba(0, 0, 0, 0.2)"], // gradient fill
-    name: "Room Temperature"
+    subsize: 64,
+    xstart: 100,
+    xdelta: 0.01,
+    xunits: "Frequency",
+    ystart: 0,
+    ydelta: 1,
+    yunits: "Time"
 });
 ```
 
 ```html
 /*vue*/
 <desc>
-SigPlot Basic Line Plot With Customized Line Settings
+SigPlot Raster Plot With Colormap and Axis Labels
 </desc>
 
 <style>
@@ -155,47 +161,54 @@ SigPlot Basic Line Plot With Customized Line Settings
                 autohide_readout: true,
                 autohide_panbars: true,
                 no_legend_button: true,
-                legend: true
+                cmap: 3
             });
-            var data = [70.3, 71.1, 71.7, 72.3, 72.1, 72.2, 72.0, 71.6, 71.1, 71.2, 71.4, 71.7];
+            var nrows = 32;
+            var ncols = 64;
+            var data = [];
+            for (var row = 0; row < nrows; row++) {
+                for (var col = 0; col < ncols; col++) {
+                    data.push(Math.sin(2 * Math.PI * col / ncols) * Math.cos(2 * Math.PI * row / nrows));
+                }
+            }
             plot.overlay_array(data, {
-                xstart: 32400,
-                xdelta: 3600,
-                xunits: "Time code format",
-                yunits: ["Temperature", "F"]
-            }, {
-                color: "red",
-                symbol: 6, // triangles
-                radius: 5,
-                fillStyle: ["orange", "rgba(0, 153, 51, 0.7)", "rgba(0, 0, 0, 0.2)"],
-                name: "Room Temperature"
+                subsize: ncols,
+                xstart: 100,
+                xdelta: 0.01,
+                xunits: "Frequency",
+                ystart: 0,
+                ydelta: 1,
+                yunits: "Time"
             });
         }
     }
 </script>
 ```
 
-By default, SigPlot auto-scales to show your data, but you can also force SigPlot to show a
-specific range of data.  For example, these settings will have the plot show 24 hours of time
-with a tempature range of 0 to 100.
+Just like line plots, you can fix the axis ranges on a raster plot.  For raster plots you can also
+set `zmin` and `zmax` to control the color scaling.  If you do not set `zmin`/`zmax`, SigPlot will
+auto-scale the colors to the range of your data.  The `autol` setting controls automatic leveling:
+set it to a value between 1 and 100 for various levels of auto-leveling, or 0 to disable it.
 
 ```javascript
 var plot = new sigplot.Plot(document.getElementById('plot4'), {
     autohide_readout: true,
     autohide_panbars: true,
     no_legend_button: true,
-    legend: true,
-    ymin: 0, // 0 degrees F minimum on y-axes
-    ymax: 100, // 100 degrees F maximun on y-axes
-    xmin: 0, // 0 seconds from midnight on x-axes
-    xmax: 86400 // 24 hours from midnight on x-axes
+    cmap: 5, // HotDesat colormap
+    zmin: -1.0,
+    zmax: 1.0,
+    xmin: 100,
+    xmax: 100.64,
+    ymin: 0,
+    ymax: 32
 });
 ```
 
 ```html
 /*vue*/
 <desc>
-SigPlot Basic Line Plot Fixed Axes
+SigPlot Raster Plot With Fixed Axes and Color Scaling
 </desc>
 
 <style>
@@ -217,24 +230,30 @@ SigPlot Basic Line Plot Fixed Axes
                 autohide_readout: true,
                 autohide_panbars: true,
                 no_legend_button: true,
-                legend: true,
+                cmap: 5,
+                zmin: -1.0,
+                zmax: 1.0,
+                xmin: 100,
+                xmax: 100.64,
                 ymin: 0,
-                ymax: 100,
-                xmin: 0, 
-                xmax: 86400
+                ymax: 32
             });
-            var data = [70.3, 71.1, 71.7, 72.3, 72.1, 72.2, 72.0, 71.6, 71.1, 71.2, 71.4, 71.7];
+            var nrows = 32;
+            var ncols = 64;
+            var data = [];
+            for (var row = 0; row < nrows; row++) {
+                for (var col = 0; col < ncols; col++) {
+                    data.push(Math.sin(2 * Math.PI * col / ncols) * Math.cos(2 * Math.PI * row / nrows));
+                }
+            }
             plot.overlay_array(data, {
-                xstart: 32400,
-                xdelta: 3600,
-                xunits: "Time code format",
-                yunits: ["Temperature", "F"]
-            }, {
-                color: "red",
-                symbol: 6, // triangles
-                radius: 5,
-                fillStyle: ["orange", "rgba(0, 153, 51, 0.7)", "rgba(0, 0, 0, 0.2)"],
-                name: "Room Temperature"
+                subsize: ncols,
+                xstart: 100,
+                xdelta: 0.01,
+                xunits: "Frequency",
+                ystart: 0,
+                ydelta: 1,
+                yunits: "Time"
             });
         }
     }
