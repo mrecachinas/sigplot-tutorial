@@ -65,15 +65,15 @@ A sine wave with a vertical slider positioned at sample 512
 
 ## Listening for Slider Events
 
-You can listen for the `"slidertag"` event, which fires when the user releases the slider
-at a new position.  The callback receives an event object with `.x` and `.y` properties
-that contain the slider's position in real units.  This is useful for displaying the
-selected position in a separate element.
+You can listen for the `"slidertag"` event, which fires when the slider is moved
+programmatically or when the user releases it at a new position.  The callback receives
+an event object with `.position` in real units and `.location` in pixels.  This is useful
+for displaying the selected position in a separate element.
 
 ```javascript
 slider.addListener("slidertag", function(evt) {
     document.getElementById('info').textContent =
-        "Position: x=" + evt.x.toFixed(2);
+        "Position: x=" + evt.position.toFixed(2);
 });
 ```
 
@@ -129,7 +129,7 @@ Slider with event listener that displays position below the plot
 
             slider.addListener("slidertag", function(evt) {
                 document.getElementById('info').textContent =
-                    "Position: x=" + evt.x.toFixed(2) + ", y=" + evt.y.toFixed(4);
+                    "Position: x=" + evt.position.toFixed(2);
             });
         }
     }
@@ -140,7 +140,8 @@ Slider with event listener that displays position below the plot
 
 Two sliders can be paired together using the `pair` method.  This is useful for selecting
 a range along the x-axis—for example, marking the start and end of a region of interest.
-When sliders are paired, SigPlot draws a shaded region between them.
+When a paired slider is highlighted or dragged, SigPlot draws a dashed distance indicator
+between the two sliders.
 
 ```javascript
 var sliderLeft = new sigplot.plugins.SliderPlugin({

@@ -4,20 +4,28 @@ Raw binary files contain only data — no header, no metadata.  To plot a raw fi
 SigPlot, you must tell it the data format, sample spacing, and any other parameters
 that would normally come from a file header.
 
-## Loading a Raw File with overlay_href
+## Loading a Raw File with Fetch
 
-Use `overlay_href` with the `format` option to specify the binary data type:
+Raw files have no BLUE header, so fetch the bytes, create the matching typed array,
+and pass it to `overlay_array` with the header values SigPlot needs:
 
 ```javascript
-plot.overlay_href("path/to/raw_data.bin", null, {
-    format: "SF",    // Scalar Float (32-bit)
-    xstart: 0,
-    xdelta: 0.001   // 1 ms between samples
-});
+fetch("path/to/raw_data.bin")
+    .then(function(response) { return response.arrayBuffer(); })
+    .then(function(buffer) {
+        var data = new Float32Array(buffer);
+        plot.overlay_array(data, {
+            format: "SF",  // Scalar Float (32-bit)
+            xstart: 0,
+            xdelta: 0.001, // 1 ms between samples
+            xunits: 1,
+            yunits: 20
+        });
+    });
 ```
 
-Without the `format` parameter, SigPlot would try to interpret the file as a BLUE
-file and read the first 512 bytes as a header, which would produce incorrect results.
+Use `overlay_href` for BLUE files, not raw files; non-`.mat` URLs are parsed as BLUE
+headers.
 
 ## Plotting a Simulated Raw File
 
@@ -33,8 +41,11 @@ for (var i = 0; i < npts; i++) {
     data[i] += (Math.random() - 0.5) * 0.3;
 }
 plot.overlay_array(data, {
+    format: "SF",
     xstart: 0,
-    xdelta: 0.001
+    xdelta: 0.001,
+    xunits: 1,
+    yunits: 20
 });
 ```
 
@@ -72,10 +83,11 @@ Simulated Raw Float Data (Noisy Sine)
                 data[i] += (Math.random() - 0.5) * 0.3;
             }
             plot.overlay_array(data, {
+                format: "SF",
                 xstart: 0,
                 xdelta: 0.001,
                 xunits: 1,
-                yunits: 26
+                yunits: 20
             }, {
                 name: "Raw Float Signal"
             });
@@ -96,13 +108,16 @@ fetch("data.bin")
     .then(function(buffer) {
         var data = new Float32Array(buffer);
         plot.overlay_array(data, {
+            format: "SF",
             xstart: 0,
-            xdelta: 0.001
+            xdelta: 0.001,
+            xunits: 1,
+            yunits: 20
         });
     });
 ```
 
-For different data types, use the corresponding typed array:
+For different data types, use the corresponding typed array and format code:
 
 ```javascript
 // 64-bit double
@@ -111,8 +126,8 @@ var data = new Float64Array(buffer);
 // 16-bit signed integer
 var data = new Int16Array(buffer);
 
-// 8-bit unsigned byte
-var data = new Uint8Array(buffer);
+// 8-bit signed byte
+var data = new Int8Array(buffer);
 ```
 
 Below we simulate a Fetch-based workflow by building a `Float32Array` from scratch
@@ -156,10 +171,11 @@ Simulated Fetch + ArrayBuffer Workflow
             // Plot the data as if it came from fetch().arrayBuffer()
             var data = new Float32Array(buffer);
             plot.overlay_array(data, {
+                format: "SF",
                 xstart: 0,
                 xdelta: 1.0 / npts,
                 xunits: 1,
-                yunits: 26
+                yunits: 20
             }, {
                 name: "Fetched Signal",
                 color: "lime"
@@ -214,7 +230,8 @@ Comparing Float vs Integer Representations
             plot.overlay_array(floatData, {
                 xstart: 0,
                 xdelta: 1.0 / npts,
-                xunits: 1
+                xunits: 1,
+                yunits: 20
             }, {
                 name: "Float32 (SF)",
                 color: "cyan"
@@ -222,7 +239,8 @@ Comparing Float vs Integer Representations
             plot.overlay_array(intData, {
                 xstart: 0,
                 xdelta: 1.0 / npts,
-                xunits: 1
+                xunits: 1,
+                yunits: 20
             }, {
                 name: "8-bit Quantized (SB)",
                 color: "orange"
@@ -234,8 +252,8 @@ Comparing Float vs Integer Representations
 
 ## Format Codes Reference
 
-When using `overlay_href` to load raw files, specify the `format` option with one of
-these codes:
+When using `overlay_array` with raw typed arrays, specify the matching `format` in the
+header overrides when you need SigPlot's header to reflect the source data type:
 
 | Format Code | Description | Typed Array | Bytes per Element |
 |---|---|---|---|
@@ -266,13 +284,15 @@ fetch("big_endian_data.bin")
             data[i] = view.getFloat32(i * 4, false); // false = big-endian
         }
         plot.overlay_array(data, {
+            format: "SF",
             xstart: 0,
-            xdelta: 0.001
+            xdelta: 0.001,
+            xunits: 1,
+            yunits: 20
         });
     });
 ```
 
-When using `overlay_href`, BLUE files handle endianness automatically via their
-header.  For raw files loaded with `overlay_href`, SigPlot assumes little-endian on
-most platforms.  If your data is big-endian, the `DataView` approach above is
-recommended.
+BLUE files store their byte order in the header, but this SigPlot build only supports
+BLUE data whose byte order matches the browser's ArrayBuffer endianness.  For raw
+files, the `DataView` approach above is the safest way to handle big-endian data.

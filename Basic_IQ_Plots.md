@@ -21,8 +21,8 @@ for (var i = 0; i < npts; i++) {
 }
 ```
 
-By default, SigPlot will display complex data as magnitude.  The `cmode` plot option controls
-how complex data is displayed:
+By default, SigPlot starts in Real (`cmode: 3`) mode, even for complex data.  The
+`cmode` plot option controls how complex data is displayed:
 
 | cmode | Display Mode |
 |-------|-------------|
@@ -31,15 +31,16 @@ how complex data is displayed:
 | 3 | Real |
 | 4 | Imaginary |
 | 5 | Imaginary vs Real |
-| 6 | Magnitude (20·log10) |
-| 7 | Magnitude (10·log10) |
+| 6 | Magnitude (10·log10) |
+| 7 | Magnitude (20·log10) |
 
-Here is our complex sinusoid plotted as magnitude (the default):
+Here is our complex sinusoid plotted as magnitude by explicitly setting `cmode: 1`
+(the string alias `"MA"` also works):
 
 ```html
 /*vue*/
 <desc>
-I/Q Data - Magnitude (Default)
+I/Q Data - Magnitude (cmode 1)
 </desc>
 
 <style>
@@ -61,7 +62,10 @@ I/Q Data - Magnitude (Default)
                 autohide_readout: true,
                 autohide_panbars: true,
                 no_legend_button: true,
-                legend: true
+                legend: true,
+                cmode: 1,
+                ymin: 0,
+                ymax: 2
             });
             var data = [];
             var npts = 1024;
@@ -81,7 +85,7 @@ I/Q Data - Magnitude (Default)
 
 Since our signal is a pure complex sinusoid with unit amplitude, the magnitude is a constant
 value of 1.0 across all samples.  To see the actual waveform shape, we can use `cmode: 3`
-to display just the real (I) part of the data.
+(or the string alias `"RE"`) to display just the real (I) part of the data.
 
 ```javascript
 var plot = new sigplot.Plot(document.getElementById('plot2'), {
@@ -139,7 +143,7 @@ I/Q Data - Real Part (cmode 3)
 
 Now you can see the cosine waveform of the real component.
 
-Finally, `cmode: 5` plots Imaginary vs Real, which produces a constellation-like display.
+Finally, `cmode: 5` (or the string alias `"IR"`) plots Imaginary vs Real, which produces a constellation-like display.
 For a pure complex sinusoid, this traces out a circle.  This view is commonly used in
 communications to visualize signal modulation (e.g., QPSK, QAM constellations).
 

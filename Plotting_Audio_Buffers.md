@@ -16,6 +16,18 @@ var analyser = audioCtx.createAnalyser();
 analyser.fftSize = 2048;
 ```
 
+Modern browsers may start an `AudioContext` in the suspended state until the user
+interacts with the page.  Create or resume the context from a click, tap, or keypress
+before connecting live audio:
+
+```javascript
+button.addEventListener("click", function() {
+    if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+    }
+});
+```
+
 ## Plotting a Synthetic Audio Signal
 
 Before dealing with real microphone input, let's generate a synthetic 440 Hz tone
@@ -165,11 +177,12 @@ First, create a pipe with parameters matching your audio source:
 
 ```javascript
 var pipe = plot.overlay_pipe({
-    type: 1000,       // 1D data
-    subsize: 2048,    // samples per buffer
     xstart: 0,
     xdelta: 1.0 / 44100,
-    xunits: 1         // Time (sec)
+    xunits: 1,        // Time (sec)
+    yunits: 20        // Amplitude
+}, {
+    framesize: 2048   // samples shown in the line plot
 });
 ```
 
@@ -214,17 +227,16 @@ Streaming Audio Pipe (Simulated)
             var bufferSize = 2048;
             var freq = 440;
             var pipe = plot.overlay_pipe({
-                type: 1000,
-                subsize: bufferSize,
                 xstart: 0,
                 xdelta: 1.0 / sampleRate,
                 xunits: 1,
                 yunits: 20
             }, {
-                name: "Live Audio"
+                name: "Live Audio",
+                framesize: bufferSize
             });
             var phase = 0;
-            var interval = setInterval(function() {
+            this.audioInterval = setInterval(function() {
                 var data = new Float32Array(bufferSize);
                 for (var i = 0; i < bufferSize; i++) {
                     data[i] = Math.sin(2 * Math.PI * freq * (phase + i) / sampleRate);
@@ -233,6 +245,9 @@ Streaming Audio Pipe (Simulated)
                 phase += bufferSize;
                 plot.push(pipe, data);
             }, Math.floor(1000 * bufferSize / sampleRate));
+        },
+        beforeDestroy() {
+            clearInterval(this.audioInterval);
         }
     }
 </script>
@@ -253,11 +268,12 @@ navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
     var processor = audioCtx.createScriptProcessor(2048, 1, 1);
 
     var pipe = plot.overlay_pipe({
-        type: 1000,
-        subsize: 2048,
         xstart: 0,
         xdelta: 1.0 / audioCtx.sampleRate,
-        xunits: 1
+        xunits: 1,
+        yunits: 20
+    }, {
+        framesize: 2048
     });
 
     processor.onaudioprocess = function(event) {
@@ -281,11 +297,11 @@ analyser.fftSize = 2048;
 source.connect(analyser);
 
 var pipe = plot.overlay_pipe({
-    type: 1000,
-    subsize: analyser.frequencyBinCount,
     xstart: 0,
     xdelta: audioCtx.sampleRate / analyser.fftSize,
     xunits: 3 // Frequency (Hz)
+}, {
+    framesize: analyser.frequencyBinCount
 });
 
 var dataArray = new Float32Array(analyser.frequencyBinCount);

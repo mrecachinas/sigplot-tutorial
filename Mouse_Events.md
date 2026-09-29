@@ -61,7 +61,7 @@ Click on the plot to see real-world coordinates
                 data.push(Math.sin(i * 0.01 * Math.PI));
             }
             plot.overlay_array(data, {
-                xunits: "Frequency",
+                xunits: "Time",
                 yunits: "Amplitude"
             }, {
                 name: "Sine Wave"
@@ -132,7 +132,7 @@ Move the mouse over the plot to track coordinates in real time
                 data.push(Math.sin(i * 0.01 * Math.PI) + 0.5 * Math.sin(i * 0.03 * Math.PI));
             }
             plot.overlay_array(data, {
-                xunits: "Frequency",
+                xunits: "Time",
                 yunits: "Amplitude"
             }, {
                 name: "Composite Signal"
@@ -210,7 +210,7 @@ Click on the plot to place markers at those positions
                 data.push(Math.sin(i * 0.02 * Math.PI));
             }
             plot.overlay_array(data, {
-                xunits: "Frequency",
+                xunits: "Time",
                 yunits: "Amplitude"
             }, {
                 name: "Signal"
@@ -258,10 +258,12 @@ plot.removeListener("mtag", myCallback);
 
 | Event        | Description                                    |
 |--------------|------------------------------------------------|
-| `mtag`       | Fired when the user clicks on the plot         |
+| `mtag`       | Fired for mouse-tag actions (by default, a left click; select rubberboxes also include `w`, `h`, `wpxl`, and `hpxl`) |
 | `mmove`      | Fired as the mouse moves over the plot         |
 | `mdown`      | Fired when a mouse button is pressed           |
 | `mup`        | Fired when a mouse button is released          |
-| `mclick`     | Fired on a mouse click                         |
-| `showmenu`   | Fired when the right-click menu is shown       |
-| `sigplotexit`| Fired when a zoom box selection is completed   |
+| `mclick`     | Fired after a click-style `mtag` action        |
+| `zoom`       | Fired after zooming; includes `xmin`, `xmax`, `ymin`, `ymax`, `level`, and `inContinuousZoom` |
+| `unzoom`     | Fired after unzooming; includes `xmin`, `xmax`, `ymin`, `ymax`, and `level` |
+| `showmenu`   | Fired before the SigPlot menu is shown (middle-click or `M`) or for custom menus when `nomenu` is enabled |
+| `sigplotexit`| Fired by the built-in menu's **Exit** item      |

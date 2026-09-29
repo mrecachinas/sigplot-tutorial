@@ -1,9 +1,9 @@
 # Annotations Plugin
 
-The `AnnotationPlugin` lets you add text labels, images, or other HTML elements to
-specific positions on a SigPlot plot.  Annotations are placed in real plot coordinates
-and move with the data when the plot is zoomed or panned.  They can also respond to
-hover and click events.
+The `AnnotationPlugin` lets you add text labels, images, canvases, or videos to specific
+positions on a SigPlot plot.  Annotations are placed in real plot coordinates and move
+with the data when the plot is zoomed or panned.  They can also respond to hover and
+click events.
 
 ## Adding Text Annotations
 
@@ -17,7 +17,7 @@ plot.add_plugin(annot);
 
 annot.add_annotation({
     x: 256,
-    y: 1.0,
+    y: 0.85,
     value: "Peak",
     color: "red",
     font: "bold 16px Arial"
@@ -60,34 +60,34 @@ A sine wave with text annotations marking peaks and troughs
             var annot = new sigplot.plugins.AnnotationPlugin();
             plot.add_plugin(annot);
 
-            // Mark the first peak at sample 32 (sin peaks at PI/2)
+            // Mark near the first peak at sample 32 (sin peaks at PI/2)
             annot.add_annotation({
                 x: 32,
-                y: 1.0,
+                y: 0.85,
                 value: "Peak",
                 color: "lime",
                 font: "bold 14px Arial"
             });
-            // Mark the first trough at sample 96 (sin troughs at 3*PI/2)
+            // Mark near the first trough at sample 96 (sin troughs at 3*PI/2)
             annot.add_annotation({
                 x: 96,
-                y: -1.0,
+                y: -0.85,
                 value: "Trough",
                 color: "red",
                 font: "bold 14px Arial"
             });
-            // Mark the second peak
+            // Mark near the second peak
             annot.add_annotation({
                 x: 160,
-                y: 1.0,
+                y: 0.85,
                 value: "Peak",
                 color: "lime",
                 font: "bold 14px Arial"
             });
-            // Mark the second trough
+            // Mark near the second trough
             annot.add_annotation({
                 x: 224,
-                y: -1.0,
+                y: -0.85,
                 value: "Trough",
                 color: "red",
                 font: "bold 14px Arial"
@@ -106,7 +106,7 @@ annotation color on hover.
 ```javascript
 annot.add_annotation({
     x: 512,
-    y: 0.8,
+    y: 0.75,
     value: "★",
     color: "yellow",
     font: "bold 20px Arial",
@@ -153,7 +153,7 @@ Annotations with popup text shown on hover
 
             annot.add_annotation({
                 x: 32,
-                y: 1.0,
+                y: 0.85,
                 value: "★ Peak 1",
                 color: "yellow",
                 font: "bold 16px Arial",
@@ -162,7 +162,7 @@ Annotations with popup text shown on hover
             });
             annot.add_annotation({
                 x: 160,
-                y: 1.0,
+                y: 0.85,
                 value: "★ Peak 2",
                 color: "yellow",
                 font: "bold 16px Arial",
@@ -192,7 +192,7 @@ view, or triggers an action.
 ```javascript
 annot.add_annotation({
     x: 256,
-    y: 1.0,
+    y: 0.85,
     value: "Click Me",
     color: "lime",
     font: "bold 16px Arial",
@@ -249,10 +249,10 @@ Clickable annotations that display information when clicked
             plot.add_plugin(annot);
 
             var labels = [
-                { x: 32, y: 1.0, label: "Peak A", desc: "First peak — amplitude 1.0" },
-                { x: 96, y: -1.0, label: "Trough A", desc: "First trough — amplitude -1.0" },
-                { x: 160, y: 1.0, label: "Peak B", desc: "Second peak — amplitude 1.0" },
-                { x: 224, y: -1.0, label: "Trough B", desc: "Second trough — amplitude -1.0" }
+                { x: 32, y: 0.85, label: "Peak A", desc: "First peak — amplitude 1.0" },
+                { x: 96, y: -0.85, label: "Trough A", desc: "First trough — amplitude -1.0" },
+                { x: 160, y: 0.85, label: "Peak B", desc: "Second peak — amplitude 1.0" },
+                { x: 224, y: -0.85, label: "Trough B", desc: "Second trough — amplitude -1.0" }
             ];
 
             labels.forEach(function(item) {

@@ -9,7 +9,7 @@ to select frequency bands, time windows, or amplitude ranges.
 
 To add an accordion, create an `AccordionPlugin` instance and add it to the plot.  Use
 `set_center` and `set_width` to position and size it in real units.  By default, the
-accordion is vertical and shades the selected region.
+accordion is vertical; set `shade_area: true` to shade the selected region.
 
 ```javascript
 var accordion = new sigplot.plugins.AccordionPlugin({
@@ -131,29 +131,46 @@ A sine wave with a horizontal accordion selecting an amplitude range
 </script>
 ```
 
-## Constrained Accordion
+## Updating an Accordion from Controls
 
-You can constrain the minimum and maximum width of an accordion using `min_width` and
-`max_width`.  You can also prevent the user from moving or resizing it using
-`prevent_move` and `prevent_resize`.  This is useful when you want to allow adjustment
-within certain bounds.
+You can update an accordion programmatically with `set_center` and `set_width`.  This is
+a reliable way to connect external controls to an accordion.  Programmatic changes emit
+an `"accordiontag"` event with `center` and `width` fields.  The plugin also exposes
+`prevent_move` and `prevent_resize` options when you want the accordion to be
+display-only or only partially interactive.
 
 ```javascript
 var accordion = new sigplot.plugins.AccordionPlugin({
     direction: "vertical",
-    shade_area: true,
-    min_width: 50,
-    max_width: 300
+    shade_area: true
 });
 plot.add_plugin(accordion);
+
+accordion.addListener("accordiontag", function(evt) {
+    if (evt.center === undefined || evt.width === undefined) return;
+    document.getElementById('accordion-info').textContent =
+        "Center: " + evt.center.toFixed(2) +
+        ", Width: " + evt.width.toFixed(2);
+});
+
 accordion.set_center(512);
 accordion.set_width(100);
+
+document.getElementById('accordion-narrow').addEventListener('click', function() {
+    accordion.set_width(50);
+});
+document.getElementById('accordion-wide').addEventListener('click', function() {
+    accordion.set_width(200);
+});
+document.getElementById('accordion-center').addEventListener('click', function() {
+    accordion.set_center(512);
+});
 ```
 
 ```html
 /*vue*/
 <desc>
-Accordion constrained to a minimum width of 50 and maximum width of 300
+Accordion controlled by buttons outside the plot
 </desc>
 
 <style>
@@ -169,12 +186,23 @@ Accordion constrained to a minimum width of 50 and maximum width of 300
     background: #333;
     margin-top: 5px;
     }
+    #accordion-controls {
+    margin-top: 5px;
+    }
+    #accordion-controls button {
+    margin-right: 5px;
+    }
 </style>
 
 <template>
     <div>
         <div id='plot3'></div>
-        <div id='accordion-info'>Drag the edges to resize (min: 50, max: 300)</div>
+        <div id='accordion-controls'>
+            <button id='accordion-narrow'>Narrow</button>
+            <button id='accordion-wide'>Wide</button>
+            <button id='accordion-center'>Center</button>
+        </div>
+        <div id='accordion-info'>Center: 512.00, Width: 100.00</div>
     </div>
 </template>
 
@@ -195,18 +223,28 @@ Accordion constrained to a minimum width of 50 and maximum width of 300
 
             var accordion = new sigplot.plugins.AccordionPlugin({
                 direction: "vertical",
-                shade_area: true,
-                min_width: 50,
-                max_width: 300
+                shade_area: true
             });
             plot.add_plugin(accordion);
-            accordion.set_center(512);
-            accordion.set_width(100);
 
             accordion.addListener("accordiontag", function(evt) {
+                if (evt.center === undefined || evt.width === undefined) return;
                 document.getElementById('accordion-info').textContent =
                     "Center: " + evt.center.toFixed(2) +
                     ", Width: " + evt.width.toFixed(2);
+            });
+
+            accordion.set_center(512);
+            accordion.set_width(100);
+
+            document.getElementById('accordion-narrow').addEventListener('click', function() {
+                accordion.set_width(50);
+            });
+            document.getElementById('accordion-wide').addEventListener('click', function() {
+                accordion.set_width(200);
+            });
+            document.getElementById('accordion-center').addEventListener('click', function() {
+                accordion.set_center(512);
             });
         }
     }

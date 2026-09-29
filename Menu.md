@@ -1,26 +1,34 @@
 # Menu
 
-SigPlot includes a built-in context menu and a comprehensive set of keyboard shortcuts
+SigPlot includes a built-in main menu and a comprehensive set of keyboard shortcuts
 that give users quick access to common plot operations.
 
-## Right-Click Context Menu
+## Built-In Menu
 
-Right-clicking on a SigPlot plot opens a context menu with options for controlling the
-display.  The menu includes sections for:
+Middle-clicking on a SigPlot plot, or pressing the `M` key while the mouse is over the
+plot, opens the built-in menu.  Right-clicking does not open the menu; it unzooms one
+level.
 
-- **Zoom** — zoom in, unzoom, or full unzoom
-- **Scaling** — adjust x-axis and y-axis scaling modes (linear, log, etc.)
+The main menu includes these top-level sections:
+
+- **Refresh** — redraw the plot
+- **Cntrls** — configure mouse-tag controls (`Off`, `LM Click`, or `Continuous`)
+- **CX Mode** — choose complex-data display modes such as Magnitude, Phase, Real, Imaginary, or log modes
+- **Scaling** — set X/Y/Z axis parameters or auto-scaling modes
+- **View** — reset zoom or expand/shrink X and Y ranges
 - **Grid** — toggle the grid overlay
-- **Crosshairs** — enable or change crosshair modes
-- **Legend** — show or hide the legend
-- **Traces** — show, hide, or modify individual data layers
+- **Settings** — configure all-mode, mouse drag behavior, crosshairs, mouse-wheel behavior, phase units, and more
+- **Colormap** — choose colormaps and auto-leveling controls for raster data
+- **Traces** — modify all traces or individual layers, including colors, symbols, line type, thickness, and opacity
+- **Files**, **Plugins**, **Keypress Info**, **Save as**, and **Exit**
 
-Try right-clicking on the plot below to explore the available menu options.
+Try middle-clicking on the plot below, or hover over it and press `M`, to explore the
+available menu options.
 
 ```html
 /*vue*/
 <desc>
-Right-click on the plot to open the context menu
+Middle-click on the plot, or hover and press M, to open the menu
 </desc>
 
 <style>
@@ -52,13 +60,13 @@ Right-click on the plot to open the context menu
                 data2.push(0.5 * Math.cos(i * 0.03 * Math.PI));
             }
             plot.overlay_array(data1, {
-                xunits: "Frequency",
+                xunits: "Time",
                 yunits: "Amplitude"
             }, {
                 name: "Sine Wave"
             });
             plot.overlay_array(data2, {
-                xunits: "Frequency",
+                xunits: "Time",
                 yunits: "Amplitude"
             }, {
                 name: "Cosine Wave"
@@ -70,28 +78,36 @@ Right-click on the plot to open the context menu
 
 ## Keyboard Shortcuts
 
-SigPlot provides keyboard shortcuts for the most common operations.  These work whenever
-the mouse is over the plot.
+SigPlot provides keyboard shortcuts for common operations.  These work whenever the mouse
+is over the plot.
 
 | Key | Action                                              |
 |-----|-----------------------------------------------------|
-| `M` | Unzoom one level                                    |
-| `F` | Full unzoom (return to original view)               |
+| `?` | Show the main help box                              |
+| `A` | Toggle readout mode: abscissa, index, reciprocal, time |
+| `B` | While dragging a rubber box, cycle box/horizontal/vertical drag mode |
+| `C` | Toggle mouse-tag controls                           |
+| `K` | Show or hide the marker                             |
 | `L` | Toggle the legend on/off                            |
+| `M` | Open the built-in menu                              |
+| `R` | Toggle the x/y readout                              |
+| `S` | Toggle specs and axes                               |
+| `T` | Show the timecode value at the mouse                |
+| `X` | In 1D mode, show the X value; in 2D mode, toggle x-cut display |
+| `Y` | In 1D mode, show the Y value; in 2D mode, toggle y-cut display |
+| `Z` | Show the Z value when available                     |
+| `P` | In 2D mode, display p-cuts along the side and bottom |
+| `F` | Toggle fullscreen                                   |
 | `G` | Toggle the grid overlay on/off                      |
-| `X` | Toggle crosshairs                                   |
-| `T` | Toggle traces (show/hide data layers)               |
-| `C` | Toggle continuous scrolling (raster plots)          |
-| `Y` | Auto-scale the y-axis                               |
-| `A` | Auto-scale the y-axis (same as Y)                   |
+| `Ctrl+I` | Invert colors                                  |
 
 Try using these shortcuts on the plot below.  Press `L` to toggle the legend, `G` for the
-grid, or `X` to turn on crosshairs.
+grid, or `M` to open the menu.
 
 ```html
 /*vue*/
 <desc>
-Try keyboard shortcuts: L=legend, G=grid, X=crosshairs, M=unzoom
+Try keyboard shortcuts: L=legend, G=grid, M=menu, F=fullscreen
 </desc>
 
 <style>
@@ -111,7 +127,7 @@ Try keyboard shortcuts: L=legend, G=grid, X=crosshairs, M=unzoom
 <template>
     <div>
         <div id='plot2'></div>
-        <div id='info2'>Hover over the plot and press: L (legend), G (grid), X (crosshairs), M (unzoom), F (full unzoom)</div>
+        <div id='info2'>Hover over the plot and press: L (legend), G (grid), M (menu), F (fullscreen)</div>
     </div>
 </template>
 
@@ -129,7 +145,7 @@ Try keyboard shortcuts: L=legend, G=grid, X=crosshairs, M=unzoom
                 data.push(Math.sin(i * 0.01 * Math.PI) + 0.5 * Math.sin(i * 0.04 * Math.PI) + 0.25 * Math.cos(i * 0.07 * Math.PI));
             }
             plot.overlay_array(data, {
-                xunits: "Frequency",
+                xunits: "Time",
                 yunits: "Amplitude"
             }, {
                 name: "Multi-Tone Signal"
@@ -141,27 +157,27 @@ Try keyboard shortcuts: L=legend, G=grid, X=crosshairs, M=unzoom
 
 ## The Menu Event
 
-You can listen for the `showmenu` event to detect when the user opens the context menu.
+You can listen for the `showmenu` event to detect when SigPlot is about to show its menu.
 This can be useful for analytics, or for customizing behavior when the menu is shown.
 
 ```javascript
 plot.addListener("showmenu", function(evt) {
-    console.log("Context menu opened");
+    console.log("Menu opened at x=" + evt.x + ", y=" + evt.y);
 });
 ```
 
 ## Menu on Raster Plots
 
 Raster plots have additional menu options beyond what line plots offer.  These include
-colormap selection, auto-leveling controls, and continuous scrolling mode.
+colormap selection and auto-leveling controls.
 
-Try right-clicking on the raster plot below to see the additional options available for
-2D data.
+Try middle-clicking on the raster plot below, or hover over it and press `M`, to see the
+additional options available for 2D data.
 
 ```html
 /*vue*/
 <desc>
-Right-click on this raster plot to see additional menu options for 2D data
+Middle-click on this raster plot, or hover and press M, to see 2D menu options
 </desc>
 
 <style>
@@ -204,13 +220,14 @@ Right-click on this raster plot to see additional menu options for 2D data
 
 | Feature          | How to Access                          |
 |------------------|----------------------------------------|
-| Context menu     | Right-click on the plot                |
-| Zoom in          | Left-click and drag, or use menu       |
-| Unzoom           | Press `M`, middle-click, or use menu   |
-| Full unzoom      | Press `F` or use menu                  |
-| Toggle legend    | Press `L` or use menu                  |
-| Toggle grid      | Press `G` or use menu                  |
-| Toggle crosshairs| Press `X` or use menu                  |
-| Auto-scale Y     | Press `Y` or `A`                       |
-| Toggle traces    | Press `T`                              |
-| Continuous scroll| Press `C` (raster plots only)          |
+| Open menu        | Middle-click on the plot, or press `M` |
+| Zoom in          | Left-click and drag a box              |
+| Unzoom one level | Right-click                            |
+| Reset all zoom levels | Open the menu and choose **View → Reset** |
+| Toggle legend    | Press `L` or use the menu              |
+| Toggle grid      | Press `G` or use the menu              |
+| Change crosshairs| Use **Settings → Mouse → CROSShairs**  |
+| Show X/Y value   | Press `X` or `Y`                       |
+| Show timecode    | Press `T`                              |
+| Toggle controls  | Press `C` or use the **Cntrls** menu   |
+| Toggle fullscreen| Press `F`                              |

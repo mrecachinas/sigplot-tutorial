@@ -3,7 +3,7 @@
 The `PlaybackControlsPlugin` adds a play/pause button to a SigPlot plot.  This is
 especially useful for streaming or animated plots where you want to give the user
 control over whether data continues to flow.  Clicking the button toggles between
-`"playing"` and `"paused"` states.
+`"playing"` and `"paused"` states.  The control starts in the `"paused"` state.
 
 ## Streaming Plot with Playback Controls
 
@@ -19,13 +19,13 @@ var playback = new sigplot.plugins.PlaybackControlsPlugin({
 });
 plot.add_plugin(playback);
 
-var playing = true;
+var playing = false;
 playback.addListener("playbackevt", function(evt) {
     playing = (evt.state === "playing");
 });
 
 var pipe = plot.overlay_pipe({ type: 2000, subsize: 1024 });
-setInterval(function() {
+this.playbackInterval = setInterval(function() {
     if (!playing) return;
     var data = [];
     for (var i = 0; i < 1024; i++) {
@@ -59,7 +59,7 @@ A streaming raster plot with play/pause controls
 <template>
     <div>
         <div id='plot'></div>
-        <div id='playback-status'>Status: playing — click the button on the plot to pause</div>
+        <div id='playback-status'>Status: paused — click the button on the plot to play</div>
     </div>
 </template>
 
@@ -78,7 +78,7 @@ A streaming raster plot with play/pause controls
             });
             plot.add_plugin(playback);
 
-            var playing = true;
+            var playing = false;
             playback.addListener("playbackevt", function(evt) {
                 playing = (evt.state === "playing");
                 document.getElementById('playback-status').textContent =
@@ -86,7 +86,7 @@ A streaming raster plot with play/pause controls
             });
 
             var pipe = plot.overlay_pipe({ type: 2000, subsize: 1024 });
-            setInterval(function() {
+            this.playbackInterval = setInterval(function() {
                 if (!playing) return;
                 var data = [];
                 for (var i = 0; i < 1024; i++) {
@@ -94,6 +94,9 @@ A streaming raster plot with play/pause controls
                 }
                 plot.push(pipe, data);
             }, 100);
+        },
+        beforeDestroy() {
+            clearInterval(this.playbackInterval);
         }
     }
 </script>
@@ -139,7 +142,7 @@ A streaming plot with a custom-styled playback button
 <template>
     <div>
         <div id='plot2'></div>
-        <div id='playback-status2'>Status: playing</div>
+        <div id='playback-status2'>Status: paused</div>
     </div>
 </template>
 
@@ -160,7 +163,7 @@ A streaming plot with a custom-styled playback button
             });
             plot.add_plugin(playback);
 
-            var playing = true;
+            var playing = false;
             var phase = 0;
             playback.addListener("playbackevt", function(evt) {
                 playing = (evt.state === "playing");
@@ -169,7 +172,7 @@ A streaming plot with a custom-styled playback button
             });
 
             var pipe = plot.overlay_pipe({ type: 2000, subsize: 512 });
-            setInterval(function() {
+            this.playbackInterval2 = setInterval(function() {
                 if (!playing) return;
                 var data = [];
                 for (var i = 0; i < 512; i++) {
@@ -181,6 +184,9 @@ A streaming plot with a custom-styled playback button
                 phase += 0.1;
                 plot.push(pipe, data);
             }, 100);
+        },
+        beforeDestroy() {
+            clearInterval(this.playbackInterval2);
         }
     }
 </script>

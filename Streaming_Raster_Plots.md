@@ -1,39 +1,44 @@
 # Streaming Raster Plots
 
 A streaming raster plot (also known as a falling raster or waterfall display) builds up a
-2D image row by row.  Each time you push a new row of data, SigPlot scrolls the display
+2D image row by row.  Each time you push a new row of data, SigPlot shifts the display
 and adds the new row, creating a spectrogram-like visualization.  This is commonly used to
 display spectrum data over time, where each row represents a single spectrum and the color
 indicates signal intensity.
 
 To create a streaming raster, use `overlay_pipe` with `type: 2000` to indicate 2D data.
-The `subsize` field specifies how many columns (points) are in each row.
+The `subsize` field specifies how many columns (points) are in each row.  Passing
+`drawmode: "falling"` as a layer option makes the raster behave like a waterfall.
 
 ```javascript
-var layerIndex = plot.overlay_pipe({
+var layer = plot.overlay_pipe({
     type: 2000,    // 2D data (raster)
     subsize: 128,  // number of columns per row
     xstart: 0,
     xdelta: 1,
     ydelta: 1      // spacing between rows
+}, {
+    drawmode: "falling"
 });
 ```
 
-Each call to `plot.push(layerIndex, row)` adds one row to the raster.  SigPlot automatically
-scrolls the display as new rows arrive.
+Each call to `plot.push(layer, row)` adds one row to the raster.  In falling mode, SigPlot
+shifts the display as new rows arrive.
 
 ## Basic Streaming Raster
 
 In this first example, we push rows of random data into a raster pipe every 100ms.  You will
-see a continuously scrolling noise pattern.
+see a continuously falling noise pattern.
 
 ```javascript
-var layerIndex = plot.overlay_pipe({
+var layer = plot.overlay_pipe({
     type: 2000,
     subsize: 128,
     xstart: 0,
     xdelta: 1,
     ydelta: 1
+}, {
+    drawmode: "falling"
 });
 
 setInterval(function() {
@@ -41,7 +46,7 @@ setInterval(function() {
     for (var i = 0; i < 128; i++) {
         row.push(Math.random());
     }
-    plot.push(layerIndex, row);
+    plot.push(layer, row);
 }, 100);
 ```
 
@@ -72,20 +77,25 @@ Streaming Raster Plot - Random Noise
                 no_legend_button: true,
                 legend: true
             });
-            var layerIndex = plot.overlay_pipe({
+            var layer = plot.overlay_pipe({
                 type: 2000,
                 subsize: 128,
                 xstart: 0,
                 xdelta: 1,
                 ydelta: 1
+            }, {
+                drawmode: "falling"
             });
-            setInterval(function() {
+            this.interval = setInterval(function() {
                 var row = [];
                 for (var i = 0; i < 128; i++) {
                     row.push(Math.random());
                 }
-                plot.push(layerIndex, row);
+                plot.push(layer, row);
             }, 100);
+        },
+        beforeDestroy() {
+            clearInterval(this.interval);
         }
     }
 </script>
@@ -107,7 +117,7 @@ setInterval(function() {
         var signal = Math.exp(-0.5 * Math.pow((i - center) / 5, 2));
         row.push(signal + 0.1 * Math.random());
     }
-    plot.push(layerIndex, row);
+    plot.push(layer, row);
     center = center + 0.5; // drift the peak
     if (center > 200) { center = 56; }
 }, 100);
@@ -140,24 +150,29 @@ Streaming Raster Plot - Simulated Spectrogram
                 no_legend_button: true,
                 legend: true
             });
-            var layerIndex = plot.overlay_pipe({
+            var layer = plot.overlay_pipe({
                 type: 2000,
                 subsize: 256,
                 xstart: 0,
                 xdelta: 1,
                 ydelta: 1
+            }, {
+                drawmode: "falling"
             });
             var center = 64;
-            setInterval(function() {
+            this.interval = setInterval(function() {
                 var row = [];
                 for (var i = 0; i < 256; i++) {
                     var signal = Math.exp(-0.5 * Math.pow((i - center) / 5, 2));
                     row.push(signal + 0.1 * Math.random());
                 }
-                plot.push(layerIndex, row);
+                plot.push(layer, row);
                 center = center + 0.5;
                 if (center > 200) { center = 56; }
             }, 100);
+        },
+        beforeDestroy() {
+            clearInterval(this.interval);
         }
     }
 </script>

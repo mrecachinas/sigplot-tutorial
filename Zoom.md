@@ -8,16 +8,17 @@ mouse interactions or programmatically through the API.
 The simplest way to zoom is with the mouse:
 
 1. **Zoom in**: Left-click and drag to draw a zoom box around the region of interest
-2. **Unzoom one level**: Middle-click on the plot, or press the `M` key
-3. **Full unzoom**: Press the `F` key to return to the original view
+2. **Unzoom one level**: Right-click on the plot
+3. **Open the menu**: Middle-click on the plot, or press the `M` key, and choose **View → Reset** to unzoom all levels
 
 Try it on the plot below.  Left-click and drag to zoom into a portion of the sine wave,
-then press `M` to unzoom or `F` to fully unzoom.
+then right-click to unzoom one level.  Press `M` to open the menu.  The `F` key toggles
+fullscreen; it does not unzoom.
 
 ```html
 /*vue*/
 <desc>
-Try zooming: left-click and drag to zoom, press M to unzoom, F for full unzoom
+Try zooming: left-click and drag to zoom, right-click to unzoom, M opens the menu
 </desc>
 
 <style>
@@ -47,7 +48,7 @@ Try zooming: left-click and drag to zoom, press M to unzoom, F for full unzoom
                 data.push(Math.sin(i * 0.01 * Math.PI) + 0.3 * Math.sin(i * 0.05 * Math.PI));
             }
             plot.overlay_array(data, {
-                xunits: "Frequency",
+                xunits: "Time",
                 yunits: "Amplitude"
             }, {
                 name: "Composite Signal"
@@ -68,10 +69,10 @@ click or an external event.
 plot.zoom({ x: 200, y: -0.5 }, { x: 600, y: 0.5 });
 
 // Unzoom one level
-plot.unzoom();
+plot.unzoom(1);
 
 // Full unzoom (reset to original view)
-plot.unzoom(0);
+plot.unzoom();
 ```
 
 In this example, buttons below the plot let you jump to specific regions or reset the
@@ -124,7 +125,7 @@ Use the buttons to zoom to different regions of the plot
                 data.push(Math.sin(i * 0.01 * Math.PI) + 0.3 * Math.sin(i * 0.05 * Math.PI));
             }
             plot.overlay_array(data, {
-                xunits: "Frequency",
+                xunits: "Time",
                 yunits: "Amplitude"
             }, {
                 name: "Composite Signal"
@@ -140,7 +141,7 @@ Use the buttons to zoom to different regions of the plot
                 plot.zoom({ x: 0, y: 0.8 }, { x: 500, y: 1.4 });
             });
             document.getElementById('zoom-reset').addEventListener('click', function() {
-                plot.unzoom(0);
+                plot.unzoom();
             });
         }
     }
@@ -149,13 +150,14 @@ Use the buttons to zoom to different regions of the plot
 
 ## Zoom Events
 
-When the user completes a zoom box selection, SigPlot fires the `sigplotexit` event.
+When the user completes a zoom box selection, SigPlot fires the `zoom` event.  The event
+includes the new `xmin`, `xmax`, `ymin`, `ymax`, `level`, and `inContinuousZoom` values.
 You can listen for this event to perform custom actions whenever the user zooms, such as
 loading higher-resolution data for the zoomed region.
 
 ```javascript
-plot.addListener("sigplotexit", function(evt) {
-    console.log("Zoom completed");
+plot.addListener("zoom", function(evt) {
+    console.log("Zoom completed at level " + evt.level);
     console.log("New x-range: " + evt.xmin + " to " + evt.xmax);
     console.log("New y-range: " + evt.ymin + " to " + evt.ymax);
 });
@@ -204,12 +206,12 @@ Draw a zoom box to see the zoom event details below the plot
                 data.push(Math.sin(i * 0.01 * Math.PI) + 0.5 * Math.cos(i * 0.03 * Math.PI));
             }
             plot.overlay_array(data, {
-                xunits: "Frequency",
+                xunits: "Time",
                 yunits: "Amplitude"
             }, {
                 name: "Signal"
             });
-            plot.addListener("sigplotexit", function(evt) {
+            plot.addListener("zoom", function(evt) {
                 var el = document.getElementById('info3');
                 el.innerHTML = "Zoom event — " +
                     "x: " + evt.xmin.toFixed(2) + " to " + evt.xmax.toFixed(2) +
@@ -225,8 +227,8 @@ Draw a zoom box to see the zoom event details below the plot
 | Action             | Method                                          |
 |--------------------|--------------------------------------------------|
 | Mouse zoom in      | Left-click and drag a box                       |
-| Mouse unzoom       | Middle-click or press `M`                       |
-| Full unzoom        | Press `F`                                       |
+| Mouse unzoom       | Right-click                                     |
+| Open menu          | Middle-click or press `M`                       |
 | Programmatic zoom  | `plot.zoom({x: xmin, y: ymin}, {x: xmax, y: ymax})` |
-| Programmatic unzoom| `plot.unzoom()` (one level) or `plot.unzoom(0)` (full) |
-| Zoom event         | `plot.addListener("sigplotexit", callback)`     |
+| Programmatic unzoom| `plot.unzoom(1)` (one level) or `plot.unzoom()` (full) |
+| Zoom event         | `plot.addListener("zoom", callback)`            |

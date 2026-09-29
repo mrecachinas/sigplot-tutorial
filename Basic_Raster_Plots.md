@@ -2,7 +2,7 @@
 
 A raster plot (also known as Layer2D) displays two-dimensional data as a grid of colored
 cells, similar to a heatmap or spectrogram.  Each value in the data is mapped to a color
-based on its magnitude.  Raster plots are commonly used in signal processing to visualize
+based on its value.  Raster plots are commonly used in signal processing to visualize
 spectrograms, waterfall displays, or any data that has two independent axes.
 
 The simplest way to create a raster is by passing a 2D array to `overlay_array`.  Below is our basic raster
@@ -114,8 +114,10 @@ Common colormap values are:
 | 1 | Ramp Colormap |
 | 2 | Color Wheel |
 | 3 | Spectrum |
-| 4 | CaleWhite |
+| 4 | calewhite |
 | 5 | HotDesat |
+
+String colormap names are case-sensitive; using numeric values avoids case mix-ups.
 
 ```javascript
 var plot = new sigplot.Plot(document.getElementById('plot3'), {
@@ -188,7 +190,8 @@ SigPlot Raster Plot With Colormap and Axis Labels
 Just like line plots, you can fix the axis ranges on a raster plot.  For raster plots you can also
 set `zmin` and `zmax` to control the color scaling.  If you do not set `zmin`/`zmax`, SigPlot will
 auto-scale the colors to the range of your data.  The `autol` setting controls automatic leveling:
-set it to a value between 1 and 100 for various levels of auto-leveling, or 0 to disable it.
+`0` disables it, `1` uses the current min/max, values greater than `1` smooth toward the current
+min/max, and the default raster behavior smooths like an `autol` value of 5.
 
 ```javascript
 var plot = new sigplot.Plot(document.getElementById('plot4'), {

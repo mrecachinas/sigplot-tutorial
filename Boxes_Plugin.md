@@ -8,8 +8,8 @@ visually partition a plot into labeled zones.
 
 To draw a box on a plot, create a `BoxesPlugin` instance, add it to the plot, and then
 call `add_box` with an object that specifies the position, size, and style.  The `x` and
-`y` values are in real plot units, and `w` and `h` are the width and height in those
-same units.
+`y` values are the upper-left corner in real plot units.  The `w` value extends to the
+right, and `h` extends downward toward smaller y values.
 
 ```javascript
 var boxesPlugin = new sigplot.plugins.BoxesPlugin();
@@ -17,7 +17,7 @@ plot.add_plugin(boxesPlugin);
 
 boxesPlugin.add_box({
     x: 400,
-    y: -0.5,
+    y: 0.5,
     w: 200,
     h: 1.0,
     fillStyle: "rgba(255, 0, 0, 0.3)",
@@ -65,7 +65,7 @@ A sine wave with a highlighted region drawn as a red box
 
             boxesPlugin.add_box({
                 x: 400,
-                y: -0.5,
+                y: 0.5,
                 w: 200,
                 h: 1.0,
                 fillStyle: "rgba(255, 0, 0, 0.3)",
@@ -86,19 +86,19 @@ bands, noise floors, and guard bands.
 
 ```javascript
 boxesPlugin.add_box({
-    x: 0, y: -1.2, w: 200, h: 2.4,
+    x: 0, y: 1.5, w: 300, h: 3.0,
     fillStyle: "rgba(0, 128, 255, 0.2)",
-    strokeStyle: "dodgerblue", fill: true
+    strokeStyle: "dodgerblue", lineWidth: 2, fill: true
 });
 boxesPlugin.add_box({
-    x: 400, y: -1.2, w: 200, h: 2.4,
+    x: 362, y: 1.5, w: 300, h: 3.0,
     fillStyle: "rgba(255, 0, 0, 0.2)",
-    strokeStyle: "red", fill: true
+    strokeStyle: "red", lineWidth: 2, fill: true
 });
 boxesPlugin.add_box({
-    x: 800, y: -1.2, w: 200, h: 2.4,
+    x: 724, y: 1.5, w: 300, h: 3.0,
     fillStyle: "rgba(0, 200, 0, 0.2)",
-    strokeStyle: "limegreen", fill: true
+    strokeStyle: "limegreen", lineWidth: 2, fill: true
 });
 ```
 
@@ -139,21 +139,21 @@ Multiple colored boxes marking Signal, Noise, and Guard Band regions
             plot.add_plugin(boxesPlugin);
 
             boxesPlugin.add_box({
-                x: 0, y: -1.5, w: 300, h: 3.0,
+                x: 0, y: 1.5, w: 300, h: 3.0,
                 fillStyle: "rgba(0, 128, 255, 0.2)",
                 strokeStyle: "dodgerblue",
                 lineWidth: 2,
                 fill: true
             });
             boxesPlugin.add_box({
-                x: 362, y: -1.5, w: 300, h: 3.0,
+                x: 362, y: 1.5, w: 300, h: 3.0,
                 fillStyle: "rgba(255, 0, 0, 0.2)",
                 strokeStyle: "red",
                 lineWidth: 2,
                 fill: true
             });
             boxesPlugin.add_box({
-                x: 724, y: -1.5, w: 300, h: 3.0,
+                x: 724, y: 1.5, w: 300, h: 3.0,
                 fillStyle: "rgba(0, 200, 0, 0.2)",
                 strokeStyle: "limegreen",
                 lineWidth: 2,
@@ -166,21 +166,24 @@ Multiple colored boxes marking Signal, Noise, and Guard Band regions
 
 ## Boxes with Labels
 
-Boxes support a `text` property that renders a label inside the box.  Use the `font`
-property to control the text style.  This is useful for labeling regions directly on
-the plot without needing a separate annotation plugin.
+Boxes support a `text` property that renders a label next to the box.  Use the plugin's
+`font` constructor option to control the text style.  This is useful for labeling regions
+directly on the plot without needing a separate annotation plugin.
 
 ```javascript
+var boxesPlugin = new sigplot.plugins.BoxesPlugin({
+    font: "bold 14px Arial"
+});
+
 boxesPlugin.add_box({
     x: 200,
-    y: -0.5,
+    y: 0.5,
     w: 100,
     h: 1.0,
     fillStyle: "rgba(255, 165, 0, 0.3)",
     strokeStyle: "orange",
     fill: true,
-    text: "Region of Interest",
-    font: "bold 14px Arial"
+    text: "Region of Interest"
 });
 ```
 
@@ -217,35 +220,34 @@ Labeled boxes marking different regions on a sine wave
             }
             plot.overlay_array(data, {}, { name: "Sine Wave" });
 
-            var boxesPlugin = new sigplot.plugins.BoxesPlugin();
+            var boxesPlugin = new sigplot.plugins.BoxesPlugin({
+                font: "bold 14px Arial"
+            });
             plot.add_plugin(boxesPlugin);
 
             boxesPlugin.add_box({
-                x: 50, y: -1.2, w: 250, h: 2.4,
+                x: 50, y: 1.2, w: 250, h: 2.4,
                 fillStyle: "rgba(0, 128, 255, 0.2)",
                 strokeStyle: "dodgerblue",
                 lineWidth: 2,
                 fill: true,
-                text: "Signal",
-                font: "bold 14px Arial"
+                text: "Signal"
             });
             boxesPlugin.add_box({
-                x: 380, y: -1.2, w: 250, h: 2.4,
+                x: 380, y: 1.2, w: 250, h: 2.4,
                 fillStyle: "rgba(255, 200, 0, 0.2)",
                 strokeStyle: "orange",
                 lineWidth: 2,
                 fill: true,
-                text: "Guard Band",
-                font: "bold 14px Arial"
+                text: "Guard Band"
             });
             boxesPlugin.add_box({
-                x: 720, y: -1.2, w: 250, h: 2.4,
+                x: 720, y: 1.2, w: 250, h: 2.4,
                 fillStyle: "rgba(255, 0, 0, 0.2)",
                 strokeStyle: "red",
                 lineWidth: 2,
                 fill: true,
-                text: "Noise",
-                font: "bold 14px Arial"
+                text: "Noise"
             });
         }
     }

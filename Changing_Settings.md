@@ -6,15 +6,15 @@ appearance without recreating it.
 
 ## Changing Colors
 
-You can change the foreground and background colors of a plot by passing `fg` and `bg`
-properties to `change_settings`.  This immediately redraws the plot with the new colors.
+You can change the foreground and background colors of a plot by passing a `colors`
+object to `change_settings`.  This immediately redraws the plot with the new colors.
 
 ```javascript
 // Switch to a light theme
-plot.change_settings({ bg: "#FFFFFF", fg: "#000000" });
+plot.change_settings({ colors: { bg: "#FFFFFF", fg: "#000000" } });
 
 // Switch to a dark theme
-plot.change_settings({ bg: "#000000", fg: "#00FF00" });
+plot.change_settings({ colors: { bg: "#000000", fg: "#00FF00" } });
 ```
 
 In this example, buttons let you switch between different color themes.
@@ -66,23 +66,23 @@ Use the buttons to change the plot color theme
                 data.push(Math.sin(i * 0.02 * Math.PI) + 0.5 * Math.cos(i * 0.05 * Math.PI));
             }
             plot.overlay_array(data, {
-                xunits: "Frequency",
+                xunits: "Time",
                 yunits: "Amplitude"
             }, {
                 name: "Signal"
             });
 
             document.getElementById('theme-dark').addEventListener('click', function() {
-                plot.change_settings({ bg: "#000000", fg: "#FFFFFF" });
+                plot.change_settings({ colors: { bg: "#000000", fg: "#FFFFFF" } });
             });
             document.getElementById('theme-light').addEventListener('click', function() {
-                plot.change_settings({ bg: "#FFFFFF", fg: "#000000" });
+                plot.change_settings({ colors: { bg: "#FFFFFF", fg: "#000000" } });
             });
             document.getElementById('theme-green').addEventListener('click', function() {
-                plot.change_settings({ bg: "#000000", fg: "#00FF00" });
+                plot.change_settings({ colors: { bg: "#000000", fg: "#00FF00" } });
             });
             document.getElementById('theme-blue').addEventListener('click', function() {
-                plot.change_settings({ bg: "#FFFFFF", fg: "#0066CC" });
+                plot.change_settings({ colors: { bg: "#FFFFFF", fg: "#0066CC" } });
             });
         }
     }
@@ -179,10 +179,15 @@ Use the buttons to change the raster plot colormap
 ## Toggling Crosshairs, Legend, and Grid
 
 Several display features can be toggled on or off at runtime via `change_settings`.
+Crosshairs use the `cross` setting; `xcnt` is a separate mouse-tag control that configures
+when `mtag` events are emitted.
 
 ```javascript
-// Toggle crosshairs: 0=off, 1=vertical, 2=horizontal, 3=both
-plot.change_settings({ xcnt: 3 });
+// Crosshairs: false=off, "vertical", "horizontal", true=both
+plot.change_settings({ cross: true });
+
+// Mouse-tag controls: 0=off, 1=left-click, 2=continuous
+plot.change_settings({ xcnt: 1 });
 
 // Show or hide the legend
 plot.change_settings({ legend: true });
@@ -191,7 +196,8 @@ plot.change_settings({ legend: true });
 plot.change_settings({ grid: true });
 ```
 
-In this example, buttons let you toggle crosshairs, the legend, and the grid.
+In this example, buttons let you change crosshair modes, toggle the legend, and toggle
+the grid.
 
 ```html
 /*vue*/
@@ -218,10 +224,10 @@ Toggle crosshairs, legend, and grid with the buttons below
     <div>
         <div id='plot3'></div>
         <div id='controls3'>
-            <button id='xcnt-off'>Crosshairs Off</button>
-            <button id='xcnt-vert'>Vertical</button>
-            <button id='xcnt-horiz'>Horizontal</button>
-            <button id='xcnt-both'>Both</button>
+            <button id='cross-off'>Crosshairs Off</button>
+            <button id='cross-vert'>Vertical</button>
+            <button id='cross-horiz'>Horizontal</button>
+            <button id='cross-both'>Both</button>
             <button id='toggle-legend'>Toggle Legend</button>
             <button id='toggle-grid'>Toggle Grid</button>
         </div>
@@ -242,26 +248,26 @@ Toggle crosshairs, legend, and grid with the buttons below
                 data.push(Math.sin(i * 0.015 * Math.PI));
             }
             plot.overlay_array(data, {
-                xunits: "Frequency",
+                xunits: "Time",
                 yunits: "Amplitude"
             }, {
                 name: "Sine Wave"
             });
 
             var legendOn = true;
-            var gridOn = false;
+            var gridOn = true;
 
-            document.getElementById('xcnt-off').addEventListener('click', function() {
-                plot.change_settings({ xcnt: 0 });
+            document.getElementById('cross-off').addEventListener('click', function() {
+                plot.change_settings({ cross: false });
             });
-            document.getElementById('xcnt-vert').addEventListener('click', function() {
-                plot.change_settings({ xcnt: 1 });
+            document.getElementById('cross-vert').addEventListener('click', function() {
+                plot.change_settings({ cross: "vertical" });
             });
-            document.getElementById('xcnt-horiz').addEventListener('click', function() {
-                plot.change_settings({ xcnt: 2 });
+            document.getElementById('cross-horiz').addEventListener('click', function() {
+                plot.change_settings({ cross: "horizontal" });
             });
-            document.getElementById('xcnt-both').addEventListener('click', function() {
-                plot.change_settings({ xcnt: 3 });
+            document.getElementById('cross-both').addEventListener('click', function() {
+                plot.change_settings({ cross: true });
             });
             document.getElementById('toggle-legend').addEventListener('click', function() {
                 legendOn = !legendOn;
@@ -280,12 +286,10 @@ Toggle crosshairs, legend, and grid with the buttons below
 
 | Setting   | Type          | Description                                      |
 |-----------|---------------|--------------------------------------------------|
-| `bg`      | String        | Background color (e.g. `"#000000"`)              |
-| `fg`      | String        | Foreground color (e.g. `"#FFFFFF"`)              |
-| `cmap`    | Number        | Colormap index for raster plots (0–5+)           |
-| `autol`   | Number        | Auto-level for raster plots (0=off, 1–100=level) |
-| `xcnt`    | Number        | Crosshair mode (0=off, 1=vert, 2=horiz, 3=both) |
+| `colors` | Object        | `{ bg: "#000000", fg: "#FFFFFF" }` colors      |
+| `cmap`    | Number/String/Array | Colormap for raster plots                 |
+| `autol`   | Number        | Auto-level for raster plots (`0` disables it)    |
+| `cross`   | Boolean/String| Crosshair mode (`false`, `"vertical"`, `"horizontal"`, `true`) |
+| `xcnt`    | Number/String | Mouse-tag controls (`0`, `1`, `2`, `"leftmouse"`, `"continuous"`) |
 | `legend`  | Boolean       | Show or hide the legend                          |
 | `grid`    | Boolean       | Show or hide the grid                            |
-| `xlab`    | String/Number | X-axis label                                     |
-| `ylab`    | String/Number | Y-axis label                                     |

@@ -52,7 +52,9 @@ for (var i = 0; i < npts; i++) {
 }
 plot.overlay_array(data, {
     xstart: 0,
-    xdelta: 1.0 / 1024
+    xdelta: 1.0 / 1024,
+    xunits: 1,
+    yunits: 20
 });
 ```
 
@@ -93,7 +95,7 @@ Type 1000 BLUE File (1D Chirp Signal)
                 xstart: 0,
                 xdelta: 1.0 / 1024,
                 xunits: 1,
-                yunits: 26
+                yunits: 20
             }, {
                 name: "Chirp Signal"
             });
@@ -105,7 +107,7 @@ Type 1000 BLUE File (1D Chirp Signal)
 ## Loading Multiple BLUE Files
 
 You can overlay multiple BLUE files on the same plot.  Each call to `overlay_href`
-returns the layer index, which you can use later to remove or modify the layer.
+returns a layer UUID/handle, which you can use later to remove or modify the layer.
 
 ```javascript
 var layer1 = plot.overlay_href("signal_a.tmp", null, {
@@ -166,7 +168,7 @@ Multiple Overlaid BLUE Files
                 xstart: 0,
                 xdelta: 1.0 / npts,
                 xunits: 1,
-                yunits: 26
+                yunits: 20
             }, {
                 name: "Signal A (5 Hz)",
                 color: "cyan"
@@ -175,7 +177,7 @@ Multiple Overlaid BLUE Files
                 xstart: 0,
                 xdelta: 1.0 / npts,
                 xunits: 1,
-                yunits: 26
+                yunits: 20
             }, {
                 name: "Signal B (12 Hz)",
                 color: "yellow"
@@ -241,32 +243,34 @@ Type 2000 BLUE File (2D Raster)
 </script>
 ```
 
-## Overriding Header Values with headermod
+## Overriding Header Values
 
 Sometimes you need to override values in a BLUE file's header without modifying the
-file itself.  The `headermod` option lets you do this:
+file itself.  Pass header overrides as the fourth argument to `overlay_href`:
 
 ```javascript
 plot.overlay_href("file.tmp", null, {
-    headermod: {
-        xstart: 100,       // override the start value
-        xdelta: 0.002,     // override the sample delta
-        xunits: 3           // override units to Frequency (Hz)
-    }
+    name: "Adjusted Signal"
+}, {
+    xstart: 100,       // override the start value
+    xdelta: 0.002,     // override the sample delta
+    xunits: 3          // override units to Frequency (Hz)
 });
 ```
 
 This is useful when you have a file whose header contains default or placeholder
-values that need adjustment for your display.
+values that need adjustment for your display.  For an already-loaded layer, use
+`plot.headermod(layerHandle, { xstart: 100, xdelta: 0.002, xunits: 3 })`.
 
 ## BLUE File Type Codes Reference
 
 | Type Code | Description | Plot Type |
 |---|---|---|
-| 1000 | 1D scalar data | Line plot |
-| 1001 | 1D complex data | Line plot (I/Q) |
-| 2000 | 2D scalar data | Raster plot |
-| 2001 | 2D complex data | Raster plot (I/Q) |
+| 1000 | 1D data | Line plot |
+| 2000 | 2D data | Raster plot |
+
+Scalar versus complex data is specified by the first character of the format code:
+`S` for scalar data and `C` for complex I/Q data.
 
 ## BLUE File Data Format Codes
 

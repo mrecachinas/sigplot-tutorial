@@ -1,7 +1,21 @@
 # Plotting MATLAB Files
 
-SigPlot does not natively load `.mat` files, but there are several straightforward
-ways to get MATLAB data into SigPlot.  This tutorial covers the most common approaches.
+SigPlot has limited native support for `.mat` files, and there are several
+straightforward alternatives for getting MATLAB data into SigPlot.  This tutorial
+covers the most common approaches.
+
+## Native `.mat` Loading
+
+SigPlot's bundled reader can load simple MATLAB v5 `.mat` files directly from a URL
+with `overlay_href`.  The reader is intended for one-dimensional numeric arrays; it
+does not handle MATLAB v7.3/HDF5 files or preserve MATLAB axis metadata.
+
+```javascript
+plot.overlay_href("signal.mat");
+```
+
+For multidimensional arrays, compressed files, v7.3 files, or data that needs explicit
+sample spacing and units, export to JSON, raw binary, or BLUE instead.
 
 ## Approach 1: Export Data as JSON from MATLAB
 
@@ -27,7 +41,8 @@ Below we simulate this by using inline data that represents the output of
 var matlabData = [...]; // array of numbers
 plot.overlay_array(matlabData, {
     xstart: 0,
-    xdelta: 2 * Math.PI / 256
+    xdelta: 2 * Math.PI / 256,
+    yunits: 20
 });
 ```
 
@@ -69,7 +84,7 @@ Simulated MATLAB JSON Export (Damped Sine)
             plot.overlay_array(data, {
                 xstart: 0,
                 xdelta: xdelta,
-                yunits: 26
+                yunits: 20
             }, {
                 name: "Damped Sine (from MATLAB)"
             });
@@ -105,15 +120,21 @@ fwrite(fid, y, 'float32');
 fclose(fid);
 ```
 
-Then load the binary file in SigPlot using `overlay_href`.  You must specify the data
-format since a raw file has no header.
+Then load the binary file in SigPlot by fetching the bytes, creating a typed array,
+and passing the matching format in the `overlay_array` header overrides.
 
 ```javascript
-plot.overlay_href("signal.raw", null, {
-    format: "SF", // Scalar Float (32-bit)
-    xstart: 0,
-    xdelta: 4 * Math.PI / 1024
-});
+fetch("signal.raw")
+    .then(function(response) { return response.arrayBuffer(); })
+    .then(function(buffer) {
+        var data = new Float32Array(buffer);
+        plot.overlay_array(data, {
+            format: "SF", // Scalar Float (32-bit)
+            xstart: 0,
+            xdelta: 4 * Math.PI / 1024,
+            yunits: 20
+        });
+    });
 ```
 
 Below we simulate this result using `overlay_array`:
@@ -152,8 +173,10 @@ Simulated MATLAB Raw Binary Export
                 data[i] = Math.sin(4 * Math.PI * i / npts);
             }
             plot.overlay_array(data, {
+                format: "SF",
                 xstart: 0,
-                xdelta: 4 * Math.PI / npts
+                xdelta: 4 * Math.PI / npts,
+                yunits: 20
             }, {
                 name: "Sine Wave (raw binary)",
                 color: "green"
@@ -189,8 +212,8 @@ A common MATLAB workflow involves exporting multiple variables.  You can overlay
 on the same SigPlot instance to compare signals.
 
 ```javascript
-plot.overlay_array(signal1, { xdelta: 0.001 }, { name: "Channel 1", color: "red" });
-plot.overlay_array(signal2, { xdelta: 0.001 }, { name: "Channel 2", color: "blue" });
+plot.overlay_array(signal1, { xstart: 0, xdelta: 0.001, yunits: 20 }, { name: "Channel 1", color: "red" });
+plot.overlay_array(signal2, { xstart: 0, xdelta: 0.001, yunits: 20 }, { name: "Channel 2", color: "blue" });
 ```
 
 ```html
@@ -231,14 +254,16 @@ Multiple MATLAB Signals Overlaid
             }
             plot.overlay_array(signal1, {
                 xstart: 0,
-                xdelta: xdelta
+                xdelta: xdelta,
+                yunits: 20
             }, {
                 name: "Channel 1 (sin)",
                 color: "red"
             });
             plot.overlay_array(signal2, {
                 xstart: 0,
-                xdelta: xdelta
+                xdelta: xdelta,
+                yunits: 20
             }, {
                 name: "Channel 2 (cos)",
                 color: "blue"
@@ -252,6 +277,7 @@ Multiple MATLAB Signals Overlaid
 
 | Approach | MATLAB Command | JavaScript Load Method | Best For |
 |---|---|---|---|
+| Native `.mat` | Save a simple 1D v5 `.mat` file | `overlay_href()` | Simple 1D numeric arrays |
 | JSON export | `jsonencode()` + `fprintf()` | `fetch()` → `overlay_array()` | Small to medium datasets |
-| Raw binary | `fwrite(fid, y, 'float32')` | `overlay_href()` with format | Large datasets |
+| Raw binary | `fwrite(fid, y, 'float32')` | `fetch()` → typed array → `overlay_array()` | Large datasets |
 | BLUE conversion | `write_bluefile()` | `overlay_href()` | Full metadata preservation |
